@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">one sec clone</string>
+    <string name="accessibility_service_label">one sec mindful interventions</string>
+    <string name="accessibility_service_description">Detects only the apps you choose and places a private, on-device mindful pause over them. No window content or personal data is read.</string>
+</resources>

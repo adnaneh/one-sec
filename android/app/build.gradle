@@ -1,0 +1,52 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.onesec.clone"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.onesec.clone"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.assets.srcDir("$buildDir/generated/webAssets")
+    }
+}
+
+def webRoot = file("../..")
+def generatedWebRoot = file("$buildDir/generated/webAssets/web")
+
+tasks.register("buildWeb", Exec) {
+    workingDir webRoot
+    commandLine "npm", "run", "build"
+    inputs.files(fileTree("${webRoot}/src"), file("${webRoot}/index.html"), file("${webRoot}/package.json"), file("${webRoot}/vite.config.js"))
+    outputs.dir(file("${webRoot}/dist"))
+}
+
+tasks.register("syncWebAssets", Sync) {
+    dependsOn "buildWeb"
+    from file("${webRoot}/dist")
+    into generatedWebRoot
+}
+
+tasks.named("preBuild").configure {
+    dependsOn "syncWebAssets"
+}
